@@ -1,0 +1,30 @@
+[
+  {
+    "name": "five taps, repeated undo and reset",
+    "status": "PASS"
+  },
+  {
+    "name": "guided transition and reversal",
+    "status": "PASS"
+  },
+  {
+    "name": "routine link starts clean and resumes existing stage",
+    "status": "PASS"
+  },
+  {
+    "name": "day rollover retains correct today and lifetime",
+    "status": "PASS"
+  },
+  {
+    "name": "custom target persists through loading",
+    "status": "PASS"
+  },
+  {
+    "name": "localized shared logic executes and counts",
+    "status": "PASS"
+  },
+  {
+    "name": "guided player tracking can record non-preset completion",
+    "status": "PASS"
+  }
+]

@@ -1,0 +1,34 @@
+[
+  {
+    "name": "Latin phrase and meaning filter",
+    "status": "PASS"
+  },
+  {
+    "name": "Arabic query ignores vowel marks",
+    "status": "PASS"
+  },
+  {
+    "name": "Common spelling alias and zero results",
+    "status": "PASS"
+  },
+  {
+    "name": "Optional cache failure does not block core install",
+    "status": "PASS"
+  },
+  {
+    "name": "Counter parameter URLs use a single cache key",
+    "status": "PASS"
+  },
+  {
+    "name": "Cached counter works with different query offline",
+    "status": "PASS"
+  },
+  {
+    "name": "Uncached offline page is a 503 noindex fallback",
+    "status": "PASS"
+  },
+  {
+    "name": "Offline fallback has a counter link and noindex",
+    "status": "PASS"
+  }
+]
