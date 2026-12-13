@@ -4,19 +4,34 @@
   Permissions-Policy: camera=(), microphone=(), geolocation=()
   Strict-Transport-Security: max-age=31536000
   Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+
 /sw.js
   Cache-Control: public, max-age=0, must-revalidate
+
+/sitemap.xml
+  Content-Type: application/xml; charset=utf-8
+  Cache-Control: no-store, max-age=0, must-revalidate
+
+/robots.txt
+  Cache-Control: no-store, max-age=0, must-revalidate
+
 /index.html
   Cache-Control: public, max-age=0, must-revalidate
+
 /manifest.webmanifest
   Cache-Control: public, max-age=0, must-revalidate
+
 /icon.svg
   Cache-Control: public, max-age=86400
+
 /icon-192.png
   Cache-Control: public, max-age=86400
+
 /icon-512.png
   Cache-Control: public, max-age=86400
+
 /icon-maskable-512.png
   Cache-Control: public, max-age=86400
+
 /og-default.png
   Cache-Control: public, max-age=86400
