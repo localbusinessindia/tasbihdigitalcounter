@@ -14,7 +14,6 @@ const MORNING=[
  {title:'Sayyid al-Istighfar',ar:'سيد الاستغفار',count:1,key:'sayyid-istighfar',note:'Sahih al-Bukhari 6306. Read the complete supplication from a reliable text.'}];
 const BUILT={
  'after-salah':{name:'After salah: 33-33-34',guide:'/dhikr-after-salah',guideName:'After-salah guide',steps:[{id:'sub',count:33},{id:'alh',count:33},{id:'akb',count:34}]},
- 'after-salah-99':{name:'After salah: 33-33-33 + tahlil',guide:'/tasbih-counts-33-99-100',guideName:'Common tasbih counts',steps:[{id:'sub',count:33},{id:'alh',count:33},{id:'akb',count:33},{title:'La ilaha illallahu wahdahu la sharika lah, lahul mulku wa lahul hamdu wa huwa ala kulli shayin qadir',ar:'لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ',count:1,key:'tahlil-completion',note:'Sahih Muslim 597a. Recite the full phrase.'}]},
  'bedtime-34':{name:'Bedtime: 34-33-33',guide:'/tasbih-before-sleep',guideName:'Bedtime guide',steps:[{id:'akb',count:34},{id:'sub',count:33},{id:'alh',count:33}]},
  'bedtime-33':{name:'Bedtime, alternate order: 33-33-34',guide:'/tasbih-before-sleep',guideName:'Bedtime guide',steps:[{id:'sub',count:33},{id:'alh',count:33},{id:'akb',count:34}]},
  'morning':{name:'Morning adhkar (starter list)',guide:'/morning-evening-adhkar',guideName:'Morning and evening guide',steps:MORNING},
@@ -43,11 +42,11 @@ function drawPicker(){
  const cs=customs();if(cs.length){const g2=mk('optgroup');g2.label='My routines';cs.forEach((c,n)=>{const o=mk('option','',c.name);o.value='custom:'+n;g2.appendChild(o)});sel.appendChild(g2)}
  const q=new URLSearchParams(location.search).get('play');if(q&&get(q))sel.value=q;
  host.appendChild(lab);host.appendChild(sel);
- const row=mk('div','row');row.appendChild(btn('Start routine',()=>{const saved=load(SK);if(saved&&saved.id===sel.value){start(sel.value,saved);return}if(!saved||confirm('Replace the unfinished routine with this one?'))start(sel.value)}));row.appendChild(btn('Create my own routine',()=>{creating=true;draft=[];draw()}));
- const del=btn('Delete this routine',()=>{const m=/^custom:(\d+)$/.exec(sel.value);if(m&&confirm('Delete this custom routine?')){const c=customs();const index=+m[1],saved=load(SK),active=saved&&/^custom:(\d+)$/.exec(saved.id||'');c.splice(index,1);save(CK,c);if(active){const n=+active[1];if(n===index)save(SK,null);else if(n>index)save(SK,{...saved,id:'custom:'+(n-1)})}draw()}});del.hidden=true;row.appendChild(del);host.appendChild(row);
+ const row=mk('div','row');row.appendChild(btn('Start routine',()=>start(sel.value)));row.appendChild(btn('Create my own routine',()=>{creating=true;draft=[];draw()}));
+ const del=btn('Delete this routine',()=>{const m=/^custom:(\d+)$/.exec(sel.value);if(m&&confirm('Delete this custom routine?')){const c=customs();c.splice(+m[1],1);save(CK,c);draw()}});del.hidden=true;row.appendChild(del);host.appendChild(row);
  sel.onchange=()=>{del.hidden=!/^custom:/.test(sel.value)};sel.onchange();
  const note=mk('p','small');note.appendChild(document.createTextNode('Counts and wording for the morning and evening list follow the '));const a=mk('a','','morning and evening guide');a.href='/morning-evening-adhkar';note.appendChild(a);note.appendChild(document.createTextNode('. Longer texts are not reproduced here: read them from a reliable mushaf or adhkar book.'));host.appendChild(note)}
-function stepView(s){const p=s.id?pid(s.id):null;return{ar:p?p[1]:s.ar,tr:p?p[2]:s.title,mean:p?p[3]:'',note:s.note||'',key:s.id||s.key,speak:p?p[1]:(s.key==='tahlil-completion'?s.ar:'')}}
+function stepView(s){const p=s.id?pid(s.id):null;return{ar:p?p[1]:s.ar,tr:p?p[2]:s.title,mean:p?p[3]:'',note:s.note||'',key:s.id||s.key,speak:p?p[1]:''}}
 function drawPlayer(){
  if(R.done){host.appendChild(mk('h3','','Routine complete. Masha’Allah!'));host.appendChild(mk('p','',R.name));
   const ul=mk('ul');R.steps.forEach((s,k)=>{const v=stepView(s);ul.appendChild(mk('li','',v.tr+': '+R.counts[k]+' of '+s.count))});host.appendChild(ul);
@@ -69,9 +68,9 @@ function drawPlayer(){
  row2.appendChild(btn('Restart step',()=>{if(confirm('Restart this step from 0?')){R.counts[R.i]=0;persist();draw()}}));
  row2.appendChild(btn('Exit routine',()=>{if(confirm('Leave this routine? Your place is saved so you can resume later.')){R=null;draw()}}));host.appendChild(row2)}
 function go(d){const j=R.i+d;if(j<0)return;if(j>=R.steps.length){finish();return}R.i=j;persist();draw();say('Step '+(j+1)+' of '+R.steps.length)}
-function finish(){if(!R.counts.every((n,i)=>n>=R.steps[i].count)){R.i=R.counts.findIndex((n,i)=>n<R.steps[i].count);persist();draw();say('Some steps are unfinished. Continue here or exit to save your place.');return}R.done=true;save(SK,null);draw();say('Routine complete')}
+function finish(){R.done=true;save(SK,null);draw();say('Routine complete')}
 function tap(){if(!R||R.paused)return;const s=R.steps[R.i];if(R.counts[R.i]>=s.count)return;R.counts[R.i]++;
- if(window.TDC)window.TDC.record(s.id||null,1);
+ if(s.id&&window.TDC)window.TDC.record(s.id,1);
  if(R.counts[R.i]>=s.count){if(navigator.vibrate)try{navigator.vibrate([80,40,80])}catch(e){}
   if(R.i===R.steps.length-1){finish();return}R.i++;persist();draw();say('Step complete. Next: step '+(R.i+1)+' of '+R.steps.length);return}
  persist();const b=document.getElementById('rpTap');if(b){b.firstChild.textContent=String(R.counts[R.i]);b.lastChild.textContent='of '+s.count;b.setAttribute('aria-label','Count '+R.counts[R.i]+' of '+s.count+'. Tap to add one')}
@@ -88,5 +87,5 @@ function drawCreator(){
  const row2=mk('div','row');row2.appendChild(btn('Save routine',()=>{const name=nm.value.trim().slice(0,40);const c=customs();if(!name){say('Please enter a routine name.');return}if(!draft.length){say('Add at least one step.');return}if(c.length>=10){say('You can save up to 10 routines. Delete one first.');return}c.push({name,steps:draft.slice()});save(CK,c);creating=false;draft=[];draw();say('Routine saved.')}));
  row2.appendChild(btn('Cancel',()=>{creating=false;draw()}));host.appendChild(row2)}
 draw();
-const requested=new URLSearchParams(location.search).get('play');if(requested&&get(requested)){const saved=load(SK);if(!saved||saved.id===requested)start(requested,saved);else{const picker=document.getElementById('rpSel');if(picker)picker.value=requested;setTimeout(()=>host.scrollIntoView({block:'start'}),50)}}
+if(new URLSearchParams(location.search).get('play')&&get(new URLSearchParams(location.search).get('play')))setTimeout(()=>host.scrollIntoView({block:'start'}),50);
 })();
